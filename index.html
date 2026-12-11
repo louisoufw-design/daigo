@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="代購清單">
+<title>代購清單</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 11h20l-2 18H8z' fill='%23CF2E3A'/%3E%3Cpath d='M11 14V9a5 5 0 0 1 10 0v5' fill='none' stroke='%2317233B' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+/* 藥妝店價格牌：冷灰底、白牌、深藍字、一點紅。 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EEF1F6,#0F1520);--card:light-dark(#FFFFFF,#1A2332);--ink:light-dark(#17233B,#E8EDF6);
+  --mute:light-dark(#57647B,#9AA7BD);--line:light-dark(#D8DFEA,#2D394C);
+  --navy:light-dark(#17233B,#1A2740);--red:#CF2E3A;--redInk:light-dark(#B8232F,#FF8A91);
+  --ok:light-dark(#1F7A4D,#2E8B5D);--blue:light-dark(#1F5FAE,#8FC0FF)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hide{display:none!important}
+.primary{background:var(--red);border-color:var(--red);color:#fff}
+.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.wide{width:100%}
+.mute{color:var(--mute);font-size:15px}
+.msg{color:var(--redInk);font-size:15px;min-height:1.5em;margin-top:8px}
+
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;padding:max(8px,env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:10px}
+header button{background:transparent;border:0;color:#fff;padding:0 6px}
+header #title{font-size:19px}
+header #meBtn{margin-left:auto;background:rgba(255,255,255,.15);border-radius:999px;padding:0 16px;min-height:44px;font-size:15px}
+#offline{background:#FFE08A;color:#3A2C00;text-align:center;padding:6px 16px;font-size:15px}
+main{max-width:640px;margin:0 auto;padding:20px 16px calc(110px + env(safe-area-inset-bottom))}
+.stack{display:grid;gap:12px}
+.panel,.trip,.item{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.panel{padding:20px}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.people button{min-height:60px;font-size:19px}
+.inline{display:flex;gap:8px}.inline input{flex:1}
+
+.trip{display:block;width:100%;text-align:left;padding:18px;font-weight:400}
+.trip h2{font-size:21px}
+.trip progress{width:100%;height:8px;margin-top:10px;accent-color:var(--ok)}
+details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;color:var(--mute)}
+details summary::before{content:"▸";margin-right:8px}details[open] summary::before{content:"▾"}
+
+.tripHead{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}
+.tripHead>div{flex:1}.tripHead h1{font-size:25px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);padding:4px;border-radius:12px}
+.tabs button{border:0;background:transparent;padding:0 4px;min-height:46px;font-size:16px}
+.tabs button[aria-pressed=true]{background:var(--card)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chips button{min-height:44px;border-radius:999px;font-size:15px;font-weight:500;padding:0 14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.item{overflow:hidden}
+.item .photo{display:block;position:relative;width:100%;padding:0;border:0;border-radius:0;background:var(--line);aspect-ratio:4/3}
+.item .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.item .photo span{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px}
+.item .body{padding:16px;display:grid;gap:10px}
+.item .top{display:flex;gap:10px;align-items:flex-start}
+.item .top h3{flex:1;font-size:21px}
+.item .qty{color:var(--redInk);white-space:normal}
+.item .edit{min-height:44px;font-size:15px;padding:0 12px;flex:none}
+.item .note{white-space:pre-line;overflow-wrap:anywhere}
+.shop{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.shop div{flex:1;overflow-wrap:anywhere}.shop small{display:block;color:var(--mute);font-size:14px}
+.shop .btn{color:var(--blue);flex:none}
+.acts{display:grid;grid-template-columns:2fr 1fr;gap:8px}.acts.one{grid-template-columns:1fr}
+.empty{text-align:center;padding:48px 16px;color:var(--mute)}
+#add{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));min-height:58px;padding:0 30px;border-radius:999px;font-size:18px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.float{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);width:max-content;background:#17233B;color:#fff;border:1px solid #41506b;border-radius:12px;padding:4px 8px 4px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.float button{background:transparent;border:0;color:#FFD46B;padding:0 10px}
+#update{bottom:calc(154px + env(safe-area-inset-bottom))}
+
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(8,12,20,.6)}
+dialog h2{font-size:22px;margin-bottom:14px}
+.field{display:grid;gap:5px;margin-bottom:14px}
+.field>label,.field>span{font-weight:600;font-size:15px}
+input:not([type=file]),select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:17px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlgActs{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.danger{color:var(--redInk);border:0;background:transparent}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.thumb{position:relative;aspect-ratio:1}
+.thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.thumb button{position:absolute;top:0;right:0;min-height:44px;width:44px;padding:0;border:0;background:transparent}
+.thumb button span{background:rgba(0,0,0,.75);color:#fff;border-radius:50%;width:28px;height:28px;line-height:28px;font-size:18px}
+#stores{margin:4px 0 0}
+#viewer{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;background:#000;padding:0;overflow:hidden}
+#viewer .strip{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory}
+#viewer img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+#viewer button{position:absolute;z-index:1;top:max(12px,env(safe-area-inset-top));right:12px;background:#fff;color:#111}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <button id="back" class="hide" aria-label="回到行程列表">‹ 返回</button>
+  <strong id="title">代購清單</strong>
+  <button id="meBtn" class="hide" aria-label="換成別人"></button>
+</header>
+<div id="offline" class="hide" role="status">連線中斷，正在重新連線…</div>
+
+<main>
+  <section id="vMsg"><div class="empty"><p id="bootMsg">載入中…</p><br><button id="retry" class="hide">再試一次</button></div></section>
+
+  <section id="vWho" class="hide"><div class="panel">
+    <h1>你是誰？</h1>
+    <p class="mute">選一次就好，這支手機會記住。</p>
+    <div class="people" id="people"></div>
+    <form id="whoForm" class="stack">
+      <label for="whoName">名單裡沒有你？輸入名字：</label>
+      <div class="inline"><input id="whoName" maxlength="20" required autocomplete="off" placeholder="例如：媽媽"><button class="primary">加入</button></div>
+    </form>
+    <p class="msg" id="whoMsg" role="alert"></p>
+  </div></section>
+
+  <section id="vHome" class="hide">
+    <div class="stack" id="trips"></div>
+    <details id="oldBox" class="hide"><summary>過去的行程</summary><div class="stack" id="oldTrips"></div></details>
+    <br><button id="share" class="wide">把連結傳給家人</button>
+  </section>
+
+  <section id="vTrip" class="hide">
+    <div class="tripHead"><div><h1 id="tTitle"></h1><p class="mute" id="tMeta"></p></div><button id="tEdit">編輯</button></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="chips" id="who"></div>
+    <div class="stack" id="items"></div>
+  </section>
+</main>
+
+<button id="add" class="primary hide"></button>
+<div id="toast" class="float hide" role="status"><span></span><button class="hide">復原</button></div>
+<div id="update" class="float hide" role="status">網站有新版本<button>更新</button></div>
+
+<dialog id="dTrip"><form id="tripForm">
+  <h2></h2>
+  <div class="field"><label for="fTitle">行程名稱</label><input id="fTitle" required maxlength="60" autocomplete="off" placeholder="例如：爸爸 1 月東京"></div>
+  <div class="field"><label for="fBuyer">誰幫忙買</label><select id="fBuyer"></select></div>
+  <div class="two">
+    <div class="field"><label for="fStart">出發</label><input id="fStart" type="date"></div>
+    <div class="field"><label for="fEnd">回來</label><input id="fEnd" type="date"></div>
+  </div>
+  <p class="msg" role="alert"></p>
+  <div class="dlgActs"><button type="button" data-close>取消</button><button class="primary">儲存</button></div>
+  <div id="tripMore"><br><button type="button" id="archive" class="wide"></button><button type="button" id="delTrip" class="danger wide"></button></div>
+</form></dialog>
+
+<dialog id="dItem"><form id="itemForm">
+  <h2></h2>
+  <div class="field"><span>照片（最多 4 張）</span>
+    <div class="thumbs" id="thumbs"></div>
+    <button type="button" id="pick">拍照或選照片</button>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </div>
+  <div class="field"><label for="fName">要買什麼</label><input id="fName" required maxlength="100" autocomplete="off"></div>
+  <div class="field"><label for="fQty">數量</label><input id="fQty" maxlength="40" autocomplete="off" placeholder="例如：2 盒"></div>
+  <div class="field"><label for="fStore">哪裡有賣</label><input id="fStore" maxlength="100" autocomplete="off" placeholder="例如：松本清 新宿三丁目店"><div class="chips" id="stores"></div></div>
+  <div class="field"><label for="fMap">Google 地圖連結（可不填）</label><input id="fMap" inputmode="url" autocomplete="off" placeholder="在 Google 地圖按「分享」後貼上"><small class="mute">沒貼連結，也會用店名幫你搜尋地圖。</small></div>
+  <div class="field"><label for="fNote">備註</label><textarea id="fNote" rows="3" maxlength="1000" placeholder="顏色、尺寸、買不到時的替代品…"></textarea></div>
+  <div class="field"><label for="fFor">誰要的</label><select id="fFor"></select></div>
+  <p class="msg" role="alert"></p>
+  <div class="dlgActs"><button type="button" data-close>取消</button><button class="primary">儲存</button></div>
+  <button type="button" id="delItem" class="danger wide"></button>
+</form></dialog>
+
+<dialog id="viewer" aria-label="照片"><button data-close>關閉</button><div class="strip"></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const APP_VERSION = '2026-12-11-210935';
+{
+// publishable key 本來就可以公開，安全性靠資料庫的 RLS
+const SB_URL = 'https://vuufcvirtchxizknnjhe.supabase.co';
+const SB_KEY = 'sb_publishable_uEyODoGpM0o9lW0CVF4WfA_v1HkwUtm';
+// storageKey 一定要自訂：露營分工在同一個 github.io 網域、用同一個 Supabase 專案，不分開登入狀態會互相蓋掉
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { storageKey: 'daigo-auth', detectSessionInUrl: false } });
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bucket = () => sb.storage.from('daigo-photos');
+const photoUrl = p => bucket().getPublicUrl(p).data.publicUrl;
+const TABS = { open: '還沒買', bought: '買到了', unavailable: '買不到' };
+
+let uid = null, me = null, people = [], trips = [], items = [];
+let tripId = null, tab = 'open', person = null, ready = false;
+const nm = id => people.find(p => p.id === id)?.name || '';
+
+// ---------- 家庭鑰匙 ----------
+// 鑰匙留在網址裡，這樣「加到主畫面」之後打開還是進得去
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const key = new URLSearchParams(location.hash.slice(1)).get('k') || store.get('daigo-key');
+if (key) {
+  store.set('daigo-key', key);
+  if (!location.hash) history.replaceState(history.state, '', location.pathname + location.search + '#k=' + encodeURIComponent(key));
+}
+const inviteUrl = () => location.origin + location.pathname + '?openExternalBrowser=1#k=' + encodeURIComponent(key);
+
+// ---------- 畫面切換 ----------
+function show(id) {
+  for (const v of ['vMsg', 'vWho', 'vHome', 'vTrip']) $('#' + v).classList.toggle('hide', v !== id);
+  $('#back').classList.toggle('hide', id !== 'vTrip');
+  $('#title').classList.toggle('hide', id === 'vTrip');
+  $('#meBtn').classList.toggle('hide', !me || id === 'vWho');
+  $('#add').classList.toggle('hide', id !== 'vTrip' && id !== 'vHome');
+  $('#add').textContent = id === 'vTrip' ? '＋ 我要買' : '＋ 新的行程';
+}
+function render() {
+  if (!ready) return;
+  if (!me) { renderWho(); return show('vWho'); }
+  $('#meBtn').textContent = nm(me);
+  if (tripId && !trips.some(t => t.id === tripId)) { tripId = null; toast('這個行程已經被刪除了'); }
+  if (tripId) { renderTrip(); show('vTrip'); } else { renderHome(); show('vHome'); }
+}
+function openTrip(id) { tab = 'open'; person = null; tripId = id; history.pushState({ trip: id }, ''); render(); scrollTo(0, 0); }
+$('#back').onclick = () => history.back();
+addEventListener('popstate', e => {
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  tripId = e.state?.trip || null; tab = 'open'; person = null; render();
+});
+
+let toastTimer;
+function toast(text, undo) {
+  $('#toast span').textContent = text;
+  const b = $('#toast button'); b.classList.toggle('hide', !undo);
+  b.onclick = () => { $('#toast').classList.add('hide'); undo(); };
+  $('#toast').classList.remove('hide');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.add('hide'), 6000);
+}
+// 按兩次才會執行；3 秒沒按第二次就還原
+function armed(btn, label, sure, fn) {
+  btn.textContent = label; btn.dataset.sure = ''; btn.disabled = false;
+  btn.onclick = async () => {
+    if (!btn.dataset.sure) {
+      btn.dataset.sure = 1; btn.textContent = sure;
+      return setTimeout(() => { btn.dataset.sure = ''; btn.textContent = label; }, 3000);
+    }
+    btn.disabled = true; await fn(); btn.disabled = false;
+  };
+}
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+// ---------- 你是誰 ----------
+function renderWho() {
+  $('#people').innerHTML = people.map(p => `<button data-id="${p.id}">${esc(p.name)}</button>`).join('');
+}
+async function pickPerson(id) {
+  const { error } = await sb.rpc('daigo_pick_person', { p_person: id });
+  if (error) return $('#whoMsg').textContent = '沒有存成功，再試一次。';
+  $('#whoMsg').textContent = ''; $('#whoName').value = '';
+  me = id; render();
+}
+$('#people').onclick = e => { const b = e.target.closest('button'); if (b) pickPerson(b.dataset.id); };
+$('#whoForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('#whoName').value.trim(); if (!name) return;
+  let p = people.find(x => x.name === name);
+  if (!p) {
+    const { data, error } = await sb.from('daigo_people').insert({ name }).select().single();
+    if (error) return $('#whoMsg').textContent = '沒有存成功，再試一次。';
+    p = data; if (!people.some(x => x.id === p.id)) people.push(p);
+  }
+  pickPerson(p.id);
+};
+$('#meBtn').onclick = () => { renderWho(); show('vWho'); };
+
+// ---------- 行程列表 ----------
+const md = d => d ? Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) : '';
+const tripMeta = t => [t.buyer && nm(t.buyer) + ' 幫忙買', t.start_date || t.end_date ? [md(t.start_date), md(t.end_date)].filter(Boolean).join('–') : ''].filter(Boolean).join('・');
+function tripCard(t) {
+  const list = items.filter(i => i.trip_id === t.id), done = list.filter(i => i.status === 'bought').length;
+  return `<button class="trip" data-id="${t.id}"><h2>${esc(t.title)}</h2><p class="mute">${esc(tripMeta(t))}</p>
+    <p>${list.length ? `買到 ${done}／${list.length} 樣` : '還沒有東西'}</p>${list.length ? `<progress max="${list.length}" value="${done}"></progress>` : ''}</button>`;
+}
+function renderHome() {
+  const now = trips.filter(t => !t.archived_at), old = trips.filter(t => t.archived_at);
+  $('#trips').innerHTML = now.map(tripCard).join('') || '<div class="empty"><p>還沒有行程。</p><p>按下面的「新的行程」開始，例如「爸爸 1 月東京」。</p></div>';
+  $('#oldBox').classList.toggle('hide', !old.length);
+  $('#oldTrips').innerHTML = old.map(tripCard).join('');
+}
+$('#vHome').onclick = e => { const b = e.target.closest('.trip'); if (b) openTrip(b.dataset.id); };
+$('#share').onclick = async () => {
+  if (navigator.share) { try { await navigator.share({ title: '代購清單', text: '我們家的代購清單，點進去選你的名字', url: inviteUrl() }); } catch {} return; }
+  try { await navigator.clipboard.writeText(inviteUrl()); toast('連結複製好了，貼到 LINE 給家人'); } catch { prompt('複製這個連結：', inviteUrl()); }
+};
+
+const options = (sel, none) => (none ? `<option value="">${none}</option>` : '') + people.map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+let editTrip = null;
+function tripDialog(t) {
+  editTrip = t;
+  $('#dTrip h2').textContent = t ? '編輯行程' : '新的行程';
+  $('#fTitle').value = t?.title || ''; $('#fBuyer').innerHTML = options(t?.buyer, '還沒決定');
+  $('#fStart').value = t?.start_date || ''; $('#fEnd').value = t?.end_date || '';
+  $('#dTrip .msg').textContent = '';
+  $('#tripMore').classList.toggle('hide', !t);
+  if (t) {
+    $('#archive').textContent = t.archived_at ? '移回進行中的行程' : '買完了，收進過去的行程';
+    const n = items.filter(i => i.trip_id === t.id).length;
+    armed($('#delTrip'), '刪除這個行程', n ? `再按一次，連同 ${n} 樣東西一起刪除` : '再按一次就刪除', async () => {
+      const paths = items.filter(i => i.trip_id === t.id).flatMap(i => i.photos);
+      const { error } = await sb.from('daigo_trips').delete().eq('id', t.id);
+      if (error) return $('#dTrip .msg').textContent = '刪除失敗，檢查網路後再試一次。';
+      dropPhotos(paths);
+      $('#dTrip').close(); trips = trips.filter(x => x.id !== t.id); history.back();
+    });
+  }
+  $('#dTrip').showModal();
+}
+$('#tEdit').onclick = () => tripDialog(trips.find(t => t.id === tripId));
+$('#archive').onclick = async () => {
+  const back = !editTrip.archived_at;
+  const { error } = await sb.from('daigo_trips').update({ archived_at: back ? new Date().toISOString() : null }).eq('id', editTrip.id);
+  if (error) return $('#dTrip .msg').textContent = '沒有存成功，檢查網路後再試一次。';
+  $('#dTrip').close(); await load(); if (back) history.back();
+};
+$('#tripForm').onsubmit = async e => {
+  e.preventDefault();
+  const msg = $('#dTrip .msg'), btn = e.submitter;
+  const row = { title: $('#fTitle').value.trim(), buyer: $('#fBuyer').value || null, start_date: $('#fStart').value || null, end_date: $('#fEnd').value || null };
+  if (!row.title) return msg.textContent = '要填行程名稱。';
+  if (row.start_date && row.end_date && row.end_date < row.start_date) return msg.textContent = '回來的日期比出發早。';
+  if (btn) btn.disabled = true;
+  const q = editTrip ? sb.from('daigo_trips').update(row).eq('id', editTrip.id) : sb.from('daigo_trips').insert(row);
+  const { data, error } = await q.select().single();
+  if (btn) btn.disabled = false;
+  if (error) return msg.textContent = '沒有存成功，檢查網路後再試一次。';
+  $('#dTrip').close();
+  await load();
+  if (!editTrip && trips.some(t => t.id === data.id)) openTrip(data.id);
+};
+$('#add').onclick = () => tripId ? itemDialog(null) : tripDialog(null);
+
+// ---------- 行程內頁 ----------
+function cleanMapUrl(text) {
+  const m = String(text || '').match(/https:\/\/\S+/); if (!m) return null;
+  try {
+    const u = new URL(m[0]);
+    return /^(maps\.app\.goo\.gl|goo\.gl|g\.co|share\.google)$/.test(u.hostname) || /(^|\.)google\.(com|[a-z]{2}|com?\.[a-z]{2})$/.test(u.hostname) ? u.href : null;
+  } catch { return null; }
+}
+const mapHref = i => cleanMapUrl(i.map_url) || (i.store ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(i.store) : '');
+function itemCard(i) {
+  const href = mapHref(i);
+  return `<article class="item" data-id="${i.id}">
+    ${i.photos.length ? `<button class="photo" data-act="view" aria-label="放大照片"><img loading="lazy" alt="${esc(i.name)}" src="${esc(photoUrl(i.photos[0]))}">${i.photos.length > 1 ? `<span>${i.photos.length} 張照片</span>` : ''}</button>` : ''}
+    <div class="body">
+      <div class="top"><h3>${esc(i.name)}${i.qty ? ` <span class="qty">× ${esc(i.qty)}</span>` : ''}</h3><button class="edit" data-act="edit">編輯</button></div>
+      ${i.note ? `<p class="note">${esc(i.note)}</p>` : ''}
+      <p class="mute">${[i.requested_by && esc(nm(i.requested_by)) + ' 要的', i.status === 'bought' && i.bought_by && esc(nm(i.bought_by)) + ' 買到了'].filter(Boolean).join('・')}</p>
+      ${href ? `<div class="shop"><div><small>哪裡有賣</small>${esc(i.store || '看地圖')}</div><a class="btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer">開地圖</a></div>` : ''}
+      ${i.status === 'open'
+        ? '<div class="acts"><button class="good" data-act="bought">買到了</button><button data-act="unavailable">買不到</button></div>'
+        : '<div class="acts one"><button data-act="open">改回還沒買</button></div>'}
+    </div></article>`;
+}
+function renderTrip() {
+  const t = trips.find(x => x.id === tripId), all = items.filter(i => i.trip_id === tripId);
+  $('#tTitle').textContent = t.title; $('#tMeta').textContent = tripMeta(t);
+  const askers = [...new Set(all.map(i => i.requested_by).filter(Boolean))];
+  if (person && !askers.includes(person)) person = null;
+  const mine = all.filter(i => !person || i.requested_by === person);
+  $('#tabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${v} ${mine.filter(i => i.status === k).length}</button>`).join('');
+  $('#who').innerHTML = askers.length < 2 ? '' : [['', '全部'], ...askers.map(a => [a, nm(a)])].map(([id, n]) => `<button data-p="${id}" aria-pressed="${(person || '') === id}">${esc(n)}</button>`).join('');
+  const list = mine.filter(i => i.status === tab);
+  const none = !all.length ? '還沒有東西。按下面的「我要買」，放照片和店家。' : tab === 'open' ? '都處理完了！' : '這裡還沒有東西。';
+  $('#items').innerHTML = list.map(itemCard).join('') || `<p class="empty">${none}</p>`;
+}
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; renderTrip(); } };
+$('#who').onclick = e => { const b = e.target.closest('button'); if (b) { person = b.dataset.p || null; renderTrip(); } };
+async function setStatus(i, status, quiet) {
+  const prev = i.status;
+  const { data, error } = await sb.from('daigo_items').update({ status, bought_by: status === 'bought' ? me : null, bought_at: status === 'bought' ? new Date().toISOString() : null }).eq('id', i.id).select();
+  if (error || !data.length) { toast(error ? '沒有存成功，檢查網路後再試一次' : '這樣東西已經被刪除了'); if (!error) load(); return; }
+  items = items.map(x => x.id === i.id ? data[0] : x); render();
+  if (!quiet) toast(`「${i.name}」${status === 'open' ? '改回還沒買' : TABS[status]}`, () => setStatus(data[0], prev, true));
+}
+$('#items').onclick = async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const i = items.find(x => x.id === b.closest('.item').dataset.id), act = b.dataset.act; if (!i) return;
+  if (act === 'edit') return itemDialog(i);
+  if (act === 'view') {
+    $('#viewer .strip').innerHTML = i.photos.map(p => `<img alt="${esc(i.name)}" src="${esc(photoUrl(p))}">`).join('');
+    return $('#viewer').showModal();
+  }
+  b.disabled = true; await setStatus(i, act); b.disabled = false;
+};
+
+// ---------- 新增／編輯商品 ----------
+// draft.photos：{ path } 是已經在雲端的；{ blob, url } 是還沒上傳的
+let draft = null;
+function itemDialog(i) {
+  draft = { id: i?.id || crypto.randomUUID(), isNew: !i, trip: tripId, old: i?.photos || [], photos: (i?.photos || []).map(path => ({ path })), saved: false };
+  $('#dItem h2').textContent = i ? '編輯' : '我要買';
+  $('#fName').value = i?.name || ''; $('#fQty').value = i?.qty || ''; $('#fStore').value = i?.store || '';
+  $('#fMap').value = i?.map_url || ''; $('#fNote').value = i?.note || '';
+  $('#fFor').innerHTML = options(i ? i.requested_by : me, i && !i.requested_by ? '沒有指定' : '');
+  $('#dItem .msg').textContent = '';
+  $('#delItem').classList.toggle('hide', !i);
+  if (i) armed($('#delItem'), '刪除這樣東西', '再按一次就刪除', async () => {
+    const { error } = await sb.from('daigo_items').delete().eq('id', i.id);
+    if (error) return $('#dItem .msg').textContent = '刪除失敗，檢查網路後再試一次。';
+    dropPhotos(i.photos);
+    $('#dItem').close(); items = items.filter(x => x.id !== i.id); render();
+  });
+  renderThumbs(); renderStores();
+  $('#dItem').showModal(); $('#dItem').scrollTop = 0;
+}
+function renderThumbs() {
+  $('#thumbs').innerHTML = draft.photos.map((p, n) => `<div class="thumb"><img alt="" src="${esc(p.url || photoUrl(p.path))}"><button type="button" data-n="${n}" aria-label="移除這張照片"><span>×</span></button></div>`).join('');
+  $('#pick').classList.toggle('hide', draft.photos.length >= 4);
+}
+$('#thumbs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [p] = draft.photos.splice(b.dataset.n, 1);
+  if (p.url) { URL.revokeObjectURL(p.url); if (p.path) dropPhotos([p.path]); }
+  renderThumbs();
+};
+$('#pick').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  const files = [...e.target.files], d = draft, msg = $('#dItem .msg'); e.target.value = '';
+  msg.textContent = files.length + d.photos.length > 4 ? '最多 4 張，多的沒有放進來。' : '';
+  for (const f of files) {
+    if (d.photos.length >= 4) break;
+    try {
+      const blob = await shrink(f);
+      if (draft !== d || d.photos.length >= 4) return;
+      d.photos.push({ blob, url: URL.createObjectURL(blob) });
+    } catch (err) { msg.textContent = err.message; }
+  }
+  renderThumbs();
+};
+// 長邊縮到 1280px 的 JPEG
+function shrink(file) {
+  return new Promise((ok, fail) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(b => b ? ok(b) : fail(new Error('照片處理失敗，換一張試試。')), 'image/jpeg', 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); fail(new Error('讀不到這張照片，換一張 JPG 或 PNG 試試。')); };
+    img.src = url;
+  });
+}
+function dropPhotos(paths) { if (paths.length) bucket().remove(paths).catch(() => {}); }
+
+// 用過的店：這趟的排前面
+function renderStores() {
+  const q = $('#fStore').value.trim().toLowerCase(), seen = new Map();
+  for (const i of [...items].sort((a, b) => (b.trip_id === tripId) - (a.trip_id === tripId)))
+    if (i.store && (!seen.has(i.store) || (!seen.get(i.store) && i.map_url))) seen.set(i.store, i.map_url || '');
+  const list = [...seen].filter(([s]) => s.toLowerCase() !== q && s.toLowerCase().includes(q)).slice(0, 5);
+  $('#stores').innerHTML = list.map(([s, u]) => `<button type="button" data-s="${esc(s)}" data-u="${esc(u)}">${esc(s)}</button>`).join('');
+}
+$('#fStore').oninput = renderStores;
+$('#stores').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('#fStore').value = b.dataset.s; $('#fMap').value = b.dataset.u; renderStores();
+};
+// Google 地圖分享出來常是「店名＋地址＋連結」，只留連結，店名順便帶入
+$('#fMap').onpaste = e => {
+  const text = e.clipboardData?.getData('text') || '', url = cleanMapUrl(text); if (!url) return;
+  e.preventDefault(); $('#fMap').value = url;
+  const first = text.split('https://')[0].trim().split('\n')[0].trim();
+  if (first && !$('#fStore').value.trim()) { $('#fStore').value = first.slice(0, 100); renderStores(); }
+};
+$('#itemForm').onsubmit = async e => {
+  e.preventDefault();
+  const d = draft, msg = $('#dItem .msg'), btn = $('#itemForm .primary'), v = s => $(s).value.trim();
+  if (!v('#fName')) return msg.textContent = '要填買什麼。';
+  const map_url = v('#fMap') ? cleanMapUrl(v('#fMap')) : null;
+  if (v('#fMap') && !map_url) return msg.textContent = '這不是 Google 地圖的連結，重新貼一次，或清空它。';
+  const row = { name: v('#fName'), qty: v('#fQty') || null, store: v('#fStore') || null, map_url, note: v('#fNote') || null, requested_by: $('#fFor').value || null };
+  btn.disabled = true; msg.textContent = d.photos.some(p => !p.path) ? '照片上傳中…' : '儲存中…';
+  try {
+    for (const p of d.photos) if (!p.path) {
+      const path = crypto.randomUUID() + '.jpg';
+      const { error } = await bucket().upload(path, p.blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+      if (error) throw error;
+      p.path = path;
+    }
+    row.photos = d.photos.map(p => p.path);
+    // 新增用固定 id 的 upsert：網路不穩重按一次也不會變成兩筆
+    const q = d.isNew ? sb.from('daigo_items').upsert({ id: d.id, trip_id: d.trip, ...row }) : sb.from('daigo_items').update(row).eq('id', d.id);
+    const { data, error } = await q.select();
+    if (error) throw error;
+    if (!data.length) { msg.textContent = '這樣東西已經被別人刪除了。'; return; }
+    d.saved = true;
+    dropPhotos(d.old.filter(p => !row.photos.includes(p)));
+    items = [data[0], ...items.filter(x => x.id !== d.id)].sort(byNew);
+    if (draft === d) $('#dItem').close();
+    if (d.isNew) tab = 'open';
+    render(); toast('存好了');
+  } catch { msg.textContent = '沒有存成功，內容都還在，檢查網路後再按一次儲存。'; }
+  finally { btn.disabled = false; if (!d.saved && draft !== d) cleanup(d); }
+};
+// 沒儲存就關掉：清掉已經上傳的照片
+function cleanup(d) {
+  d.photos.forEach(p => p.url && URL.revokeObjectURL(p.url));
+  if (!d.saved) dropPhotos(d.photos.filter(p => p.url && p.path).map(p => p.path));
+}
+$('#dItem').addEventListener('close', () => {
+  const d = draft; draft = null;
+  if (d && !$('#itemForm .primary').disabled) cleanup(d); // 正在儲存的由 onsubmit 收尾
+});
+
+// ---------- 載入與即時同步 ----------
+const byNew = (a, b) => a.created_at < b.created_at ? 1 : -1;
+async function fetchAll(table) { // Supabase 一次最多回 1000 筆
+  const out = [];
+  for (;;) {
+    const { data, error } = await sb.from(table).select('*').order('created_at', { ascending: false }).order('id').range(out.length, out.length + 999);
+    if (error) throw error;
+    out.push(...data); if (data.length < 1000) return out;
+  }
+}
+let seq = 0, snapshot = '';
+async function load() {
+  const n = ++seq;
+  try {
+    const [p, t, i] = await Promise.all(['daigo_people', 'daigo_trips', 'daigo_items'].map(fetchAll));
+    if (n !== seq) return true;
+    people = p.reverse(); trips = t; items = i;
+    const s = JSON.stringify([p, t, i]);
+    if (s !== snapshot || !ready) { snapshot = s; ready = true; if ($('#vWho').classList.contains('hide') || !me) render(); else renderWho(); }
+    return true;
+  } catch { return false; }
+}
+let timer, live = false;
+const later = () => { clearTimeout(timer); timer = setTimeout(load, 250); };
+function subscribe() {
+  sb.channel('daigo')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'daigo_items' }, p => {
+      if (p.new.requested_by !== me) toast(`${nm(p.new.requested_by) || '家人'}想買「${p.new.name}」`);
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'daigo_items' }, later)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'daigo_trips' }, later)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'daigo_people' }, later)
+    .subscribe(s => { live = s === 'SUBSCRIBED'; if (live) load(); status(); });
+}
+let statusTimer;
+function status() { // 斷線超過 4 秒才提示，避免一閃一閃
+  clearTimeout(statusTimer);
+  if (live && navigator.onLine) return $('#offline').classList.add('hide');
+  statusTimer = setTimeout(() => $('#offline').classList.remove('hide'), 4000);
+}
+const wake = () => { if (ready && !document.hidden) { load(); status(); } };
+document.addEventListener('visibilitychange', wake);
+addEventListener('online', wake); addEventListener('offline', status);
+setInterval(() => { if (!live) wake(); }, 15000); // 即時連線斷掉時改用定時抓
+
+// ---------- 新版本提示 ----------
+async function checkVersion() {
+  if (APP_VERSION === 'dev' || document.hidden) return;
+  try {
+    const { v } = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    if (v && v !== APP_VERSION) { $('#update').classList.remove('hide'); $('#update').dataset.v = v; }
+  } catch {}
+}
+$('#update button').onclick = () => {
+  const q = new URLSearchParams(location.search); q.set('v', $('#update').dataset.v);
+  location.replace(location.pathname + '?' + q + location.hash);
+};
+setInterval(checkVersion, 180000);
+document.addEventListener('visibilitychange', checkVersion);
+checkVersion();
+
+// ---------- 啟動 ----------
+function fail(text, retry = true) { $('#bootMsg').textContent = text; $('#retry').classList.toggle('hide', !retry); show('vMsg'); }
+const NOKEY = '這個連結不能用。請家人再傳一次代購清單的連結給你。';
+async function boot(again) {
+  fail('載入中…', false);
+  let { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    if (!key) return fail(NOKEY, false);
+    const r = await sb.auth.signInAnonymously();
+    if (r.error) return fail(r.error.code === 'anonymous_provider_disabled' ? '還沒開啟匿名登入（Supabase 後台設定）。' : '連不上，檢查網路後再試一次。');
+    session = r.data.session;
+  }
+  uid = session.user.id;
+  const mine = () => sb.from('daigo_members').select('person_id').eq('user_id', uid).maybeSingle();
+  let { data: m, error } = await mine();
+  if (!error && !m) {
+    if (!key) return fail(NOKEY, false);
+    const r = await sb.rpc('daigo_join', { p_key: key });
+    if (r.error?.message === 'bad key') return fail(NOKEY, false);
+    if (r.error?.code === '23503' && !again) { await sb.auth.signOut({ scope: 'local' }); return boot(true); } // 帳號已被刪，重新建立
+    error = r.error;
+    if (!error) ({ data: m, error } = await mine());
+  }
+  if (error) return fail('連不上，檢查網路後再試一次。');
+  me = m?.person_id || null;
+  tripId = history.state?.trip || null;
+  if (!await load()) return fail('連不上，檢查網路後再試一次。');
+  sb.realtime.setAuth(session.access_token);
+  subscribe();
+}
+$('#retry').onclick = () => boot();
+boot();
+}
+</script>
+</body>
+</html>
