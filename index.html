@@ -38,7 +38,7 @@ header #meBtn{margin-left:auto;background:rgba(255,255,255,.15);border-radius:99
 #offline{background:#FFE08A;color:#3A2C00;text-align:center;padding:6px 16px;font-size:15px}
 main{max-width:640px;margin:0 auto;padding:20px 16px calc(110px + env(safe-area-inset-bottom))}
 .stack{display:grid;gap:12px}
-.panel,.trip,.item{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.panel,.trip{background:var(--card);border:1px solid var(--line);border-radius:14px}
 .panel{padding:20px}
 .people{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
 .people button{min-height:60px;font-size:19px}
@@ -59,20 +59,21 @@ details summary::before{content:"▸";margin-right:8px}details[open] summary::be
 .chips button{min-height:44px;border-radius:999px;font-size:15px;font-weight:500;padding:0 14px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-.item{overflow:hidden}
-.item .photo{display:block;position:relative;width:100%;padding:0;border:0;border-radius:0;background:var(--line);aspect-ratio:4/3}
-.item .photo img{width:100%;height:100%;object-fit:cover;display:block}
-.item .photo span{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px}
-.item .body{padding:16px;display:grid;gap:10px}
-.item .top{display:flex;gap:10px;align-items:flex-start}
-.item .top h3{flex:1;font-size:21px}
-.item .qty{color:var(--redInk);white-space:normal}
-.item .edit{min-height:44px;font-size:15px;padding:0 12px;flex:none}
-.item .note{white-space:pre-line;overflow-wrap:anywhere}
-.shop{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}
-.shop div{flex:1;overflow-wrap:anywhere}.shop small{display:block;color:var(--mute);font-size:14px}
-.shop .btn{color:var(--blue);flex:none}
-.acts{display:grid;grid-template-columns:2fr 1fr;gap:8px}.acts.one{grid-template-columns:1fr}
+.shopGroup{display:grid;gap:12px;margin-bottom:18px}
+.shopHead{display:flex;align-items:center;gap:10px}
+.shopHead div{flex:1}.shopHead h2{font-size:21px}
+.shopHead .btn{color:var(--blue);flex:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tile .photo{display:block;position:relative;width:100%;padding:0;border:0;border-radius:0;background:var(--line);aspect-ratio:1;color:var(--mute);font-weight:500}
+.tile .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .photo span{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;padding:1px 10px;font-size:14px}
+.tile .body{padding:10px 12px;flex:1;display:grid;gap:4px;align-content:start}
+.tile h3{font-size:18px}
+.qty{color:var(--redInk)}
+.note{white-space:pre-line;overflow-wrap:anywhere}
+.tile .note{font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tile>button:last-child{margin:0 10px 10px;padding:0 4px}
 .empty{text-align:center;padding:48px 16px;color:var(--mute)}
 #add{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));min-height:58px;padding:0 30px;border-radius:999px;font-size:18px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .float{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);width:max-content;background:#17233B;color:#fff;border:1px solid #41506b;border-radius:12px;padding:4px 8px 4px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
@@ -93,11 +94,24 @@ input:not([type=file]),select,textarea{width:100%;min-height:48px;border:1.5px s
 .thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px}
 .thumb button{position:absolute;top:0;right:0;min-height:44px;width:44px;padding:0;border:0;background:transparent}
 .thumb button span{background:rgba(0,0,0,.75);color:#fff;border-radius:50%;width:28px;height:28px;line-height:28px;font-size:18px}
-#stores{margin:4px 0 0}
-#viewer{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;background:#000;padding:0;overflow:hidden}
-#viewer .strip{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory}
-#viewer img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
-#viewer button{position:absolute;z-index:1;top:max(12px,env(safe-area-inset-top));right:12px;background:#fff;color:#111}
+.stores{margin:4px 0 0}
+.row{display:grid;grid-template-columns:84px 1fr;gap:10px;position:relative;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.row>img,.row>.noimg{width:84px;height:104px;object-fit:cover;border-radius:10px;background:var(--line);display:grid;place-items:center;font-size:14px;color:var(--mute)}
+.row>div:nth-child(2){display:grid;gap:8px}.row .pair{display:grid;grid-template-columns:2fr 3fr;gap:8px}
+.row>button{position:absolute;left:40px;top:12px;width:44px;min-height:44px;padding:0;border:0;background:transparent}
+.row>button span{background:rgba(0,0,0,.75);color:#fff;border-radius:50%;width:28px;height:28px;line-height:28px;font-size:18px}
+#aRows{margin-top:12px}#aBlank{margin-top:8px;border-style:dashed}
+#viewer{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:0;overflow:hidden}
+#viewer[open]{display:flex;flex-direction:column}
+#viewer .bar{display:flex;align-items:center;justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) 16px 8px;background:var(--navy);color:#fff}
+#viewer .bar button{background:rgba(255,255,255,.15);color:#fff;border:0}
+#viewer .strip{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#000}
+#viewer .strip img,#viewer .strip p{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+#viewer .strip p{display:grid;place-items:center;color:#bbb}
+#viewer .info{max-height:48%;overflow:auto;padding:14px 16px max(14px,env(safe-area-inset-bottom));display:grid;gap:8px}
+#viewer h2{margin:0}
+.acts{display:grid;grid-template-columns:2fr 1fr;gap:8px}.acts.one{grid-template-columns:1fr}
+.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.nav button{padding:0 4px;font-size:15px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -132,8 +146,9 @@ input:not([type=file]),select,textarea{width:100%;min-height:48px;border:1.5px s
   <section id="vTrip" class="hide">
     <div class="tripHead"><div><h1 id="tTitle"></h1><p class="mute" id="tMeta"></p></div><button id="tEdit">編輯</button></div>
     <div class="tabs" id="tabs"></div>
+    <div class="chips" id="shops"></div>
     <div class="chips" id="who"></div>
-    <div class="stack" id="items"></div>
+    <div id="items"></div>
   </section>
 </main>
 
@@ -156,14 +171,14 @@ input:not([type=file]),select,textarea{width:100%;min-height:48px;border:1.5px s
 
 <dialog id="dItem"><form id="itemForm">
   <h2></h2>
-  <div class="field"><span>照片（最多 4 張）</span>
+  <div class="field"><span>這樣東西的照片（最多 4 張）</span>
     <div class="thumbs" id="thumbs"></div>
     <button type="button" id="pick">拍照或選照片</button>
     <input type="file" id="file" accept="image/*" multiple hidden>
   </div>
   <div class="field"><label for="fName">要買什麼</label><input id="fName" required maxlength="100" autocomplete="off"></div>
   <div class="field"><label for="fQty">數量</label><input id="fQty" maxlength="40" autocomplete="off" placeholder="例如：2 盒"></div>
-  <div class="field"><label for="fStore">哪裡有賣</label><input id="fStore" maxlength="100" autocomplete="off" placeholder="例如：松本清 新宿三丁目店"><div class="chips" id="stores"></div></div>
+  <div class="field"><label for="fStore">哪裡有賣</label><input id="fStore" maxlength="100" autocomplete="off" placeholder="例如：松本清 新宿三丁目店"><div class="chips stores" id="fStores"></div></div>
   <div class="field"><label for="fMap">Google 地圖連結（可不填）</label><input id="fMap" inputmode="url" autocomplete="off" placeholder="在 Google 地圖按「分享」後貼上"><small class="mute">沒貼連結，也會用店名幫你搜尋地圖。</small></div>
   <div class="field"><label for="fNote">備註</label><textarea id="fNote" rows="3" maxlength="1000" placeholder="顏色、尺寸、買不到時的替代品…"></textarea></div>
   <div class="field"><label for="fFor">誰要的</label><select id="fFor"></select></div>
@@ -172,11 +187,32 @@ input:not([type=file]),select,textarea{width:100%;min-height:48px;border:1.5px s
   <button type="button" id="delItem" class="danger wide"></button>
 </form></dialog>
 
-<dialog id="viewer" aria-label="照片"><button data-close>關閉</button><div class="strip"></div></dialog>
+<dialog id="dAdd"><form id="addForm">
+  <h2>我要買</h2>
+  <div class="field"><label for="aStore">哪裡有賣</label><input id="aStore" maxlength="100" autocomplete="off" placeholder="例如：松本清 新宿三丁目店"><div class="chips stores" id="aStores"></div></div>
+  <div class="field"><label for="aMap">Google 地圖連結（可不填）</label><input id="aMap" inputmode="url" autocomplete="off" placeholder="在 Google 地圖按「分享」後貼上"><small class="mute">沒貼連結，也會用店名幫你搜尋地圖。</small></div>
+  <div class="field"><label for="aFor">誰要的</label><select id="aFor"></select></div>
+  <div class="field"><span>在這裡要買的東西</span>
+    <small class="mute">一張照片算一樣東西，一次最多 15 樣。</small>
+    <button type="button" id="aPick" class="wide">選照片（可以一次選很多張）</button>
+    <input type="file" id="aFile" accept="image/*" multiple hidden>
+    <div id="aRows"></div>
+    <button type="button" id="aBlank" class="wide">＋ 加一樣沒有照片的</button>
+  </div>
+  <p class="msg" role="alert"></p>
+  <div class="dlgActs"><button type="button" id="aCancel">取消</button><button class="primary">儲存</button></div>
+</form></dialog>
+
+<dialog id="viewer" aria-label="商品">
+  <div class="bar"><span id="vCount"></span><button data-close>關閉</button></div>
+  <div class="strip"></div>
+  <div class="info"><div id="vInfo"></div><p class="msg hide" role="alert"></p><div class="acts" id="vActs"></div>
+    <div class="nav"><button data-go="-1">‹ 上一樣</button><button id="vEdit">編輯</button><button data-go="1">下一樣 ›</button></div></div>
+</dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const APP_VERSION = '2026-12-11-210935';
+const APP_VERSION = '2026-12-11-212113';
 {
 // publishable key 本來就可以公開，安全性靠資料庫的 RLS
 const SB_URL = 'https://vuufcvirtchxizknnjhe.supabase.co';
@@ -191,7 +227,7 @@ const photoUrl = p => bucket().getPublicUrl(p).data.publicUrl;
 const TABS = { open: '還沒買', bought: '買到了', unavailable: '買不到' };
 
 let uid = null, me = null, people = [], trips = [], items = [];
-let tripId = null, tab = 'open', person = null, ready = false;
+let tripId = null, tab = 'open', person = null, shop = null, ready = false;
 const nm = id => people.find(p => p.id === id)?.name || '';
 
 // ---------- 家庭鑰匙 ----------
@@ -217,14 +253,16 @@ function render() {
   if (!ready) return;
   if (!me) { renderWho(); return show('vWho'); }
   $('#meBtn').textContent = nm(me);
-  if (tripId && !trips.some(t => t.id === tripId)) { tripId = null; toast('這個行程已經被刪除了'); }
+  if (tripId && !trips.some(t => t.id === tripId)) { tripId = null; $('#viewer').close(); toast('這個行程已經被刪除了'); }
   if (tripId) { renderTrip(); show('vTrip'); } else { renderHome(); show('vHome'); }
 }
-function openTrip(id) { tab = 'open'; person = null; tripId = id; history.pushState({ trip: id }, ''); render(); scrollTo(0, 0); }
+function openTrip(id) { tab = 'open'; person = shop = null; tripId = id; history.pushState({ trip: id }, ''); render(); scrollTo(0, 0); }
 $('#back').onclick = () => history.back();
 addEventListener('popstate', e => {
+  // 選了一堆照片還沒存，不小心滑到上一頁：先問
+  if ($('#dAdd').open && (adding.saving || !okToDrop())) return history.pushState({ trip: tripId }, '');
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  tripId = e.state?.trip || null; tab = 'open'; person = null; render();
+  tripId = e.state?.trip || null; tab = 'open'; person = shop = null; render();
 });
 
 let toastTimer;
@@ -336,7 +374,7 @@ $('#tripForm').onsubmit = async e => {
   await load();
   if (!editTrip && trips.some(t => t.id === data.id)) openTrip(data.id);
 };
-$('#add').onclick = () => tripId ? itemDialog(null) : tripDialog(null);
+$('#add').onclick = () => tripId ? addDialog() : tripDialog(null);
 
 // ---------- 行程內頁 ----------
 function cleanMapUrl(text) {
@@ -347,20 +385,23 @@ function cleanMapUrl(text) {
   } catch { return null; }
 }
 const mapHref = i => cleanMapUrl(i.map_url) || (i.store ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(i.store) : '');
-function itemCard(i) {
-  const href = mapHref(i);
-  return `<article class="item" data-id="${i.id}">
-    ${i.photos.length ? `<button class="photo" data-act="view" aria-label="放大照片"><img loading="lazy" alt="${esc(i.name)}" src="${esc(photoUrl(i.photos[0]))}">${i.photos.length > 1 ? `<span>${i.photos.length} 張照片</span>` : ''}</button>` : ''}
-    <div class="body">
-      <div class="top"><h3>${esc(i.name)}${i.qty ? ` <span class="qty">× ${esc(i.qty)}</span>` : ''}</h3><button class="edit" data-act="edit">編輯</button></div>
+const storeOf = i => (i.store || '').trim();
+function tile(i) {
+  return `<article class="tile" data-id="${i.id}">
+    <button class="photo" data-act="view" aria-label="看「${esc(i.name)}」的照片和說明">${i.photos.length ? `<img loading="lazy" alt="" src="${esc(photoUrl(i.photos[0]))}">${i.photos.length > 1 ? `<span>${i.photos.length} 張</span>` : ''}` : '沒有照片'}</button>
+    <div class="body"><h3>${esc(i.name)}${i.qty ? ` <span class="qty">× ${esc(i.qty)}</span>` : ''}</h3>
       ${i.note ? `<p class="note">${esc(i.note)}</p>` : ''}
-      <p class="mute">${[i.requested_by && esc(nm(i.requested_by)) + ' 要的', i.status === 'bought' && i.bought_by && esc(nm(i.bought_by)) + ' 買到了'].filter(Boolean).join('・')}</p>
-      ${href ? `<div class="shop"><div><small>哪裡有賣</small>${esc(i.store || '看地圖')}</div><a class="btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer">開地圖</a></div>` : ''}
-      ${i.status === 'open'
-        ? '<div class="acts"><button class="good" data-act="bought">買到了</button><button data-act="unavailable">買不到</button></div>'
-        : '<div class="acts one"><button data-act="open">改回還沒買</button></div>'}
-    </div></article>`;
+      <p class="mute">${[i.requested_by && esc(nm(i.requested_by)) + ' 要的', i.status === 'bought' && i.bought_by && esc(nm(i.bought_by)) + ' 買到了'].filter(Boolean).join('<br>')}</p></div>
+    ${i.status === 'open' ? '<button class="good" data-act="bought">買到了</button>' : '<button data-act="open">改回還沒買</button>'}
+  </article>`;
 }
+// 同一家店排在一起，沒寫店家的放最後
+function byStore(list) {
+  const g = new Map();
+  for (const i of list) { const s = storeOf(i); g.set(s, [...(g.get(s) || []), i]); }
+  return [...g].sort((a, b) => !a[0] - !b[0]);
+}
+const chip = (attr, val, on, text) => `<button data-${attr}="${esc(val)}" aria-pressed="${on}">${esc(text)}</button>`;
 function renderTrip() {
   const t = trips.find(x => x.id === tripId), all = items.filter(i => i.trip_id === tripId);
   $('#tTitle').textContent = t.title; $('#tMeta').textContent = tripMeta(t);
@@ -368,49 +409,187 @@ function renderTrip() {
   if (person && !askers.includes(person)) person = null;
   const mine = all.filter(i => !person || i.requested_by === person);
   $('#tabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${v} ${mine.filter(i => i.status === k).length}</button>`).join('');
-  $('#who').innerHTML = askers.length < 2 ? '' : [['', '全部'], ...askers.map(a => [a, nm(a)])].map(([id, n]) => `<button data-p="${id}" aria-pressed="${(person || '') === id}">${esc(n)}</button>`).join('');
-  const list = mine.filter(i => i.status === tab);
-  const none = !all.length ? '還沒有東西。按下面的「我要買」，放照片和店家。' : tab === 'open' ? '都處理完了！' : '這裡還沒有東西。';
-  $('#items').innerHTML = list.map(itemCard).join('') || `<p class="empty">${none}</p>`;
+  $('#who').innerHTML = askers.length < 2 ? '' : chip('p', '', !person, '每個人') + askers.map(a => chip('p', a, person === a, nm(a))).join('');
+  const list = mine.filter(i => i.status === tab), groups = byStore(list);
+  if (shop !== null && !groups.some(([s]) => s === shop)) shop = null;
+  $('#shops').innerHTML = groups.length < 2 ? '' : '<button aria-pressed="' + (shop === null) + '">全部店家</button>' + groups.map(([s, l]) => chip('s', s, shop === s, `${s || '沒寫店家'} ${l.length}`)).join('');
+  const none = !all.length ? '還沒有東西。按下面的「我要買」，選照片、寫店家。' : tab === 'open' ? '都處理完了！' : '這裡還沒有東西。';
+  $('#items').innerHTML = groups.filter(([s]) => shop === null || s === shop).map(([s, l]) => {
+    const here = mine.filter(i => storeOf(i) === s), href = mapHref(l.find(i => cleanMapUrl(i.map_url)) || l[0]);
+    return `<section class="shopGroup"><div class="shopHead"><div><h2>${esc(s || '沒寫店家')}</h2><p class="mute">買到 ${here.filter(i => i.status === 'bought').length}／${here.length} 樣</p></div>
+      ${href ? `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer">開地圖</a>` : ''}</div>
+      <div class="grid">${l.map(tile).join('')}</div></section>`;
+  }).join('') || `<p class="empty">${none}</p>`;
+  if ($('#viewer').open) renderView();
 }
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; renderTrip(); } };
 $('#who').onclick = e => { const b = e.target.closest('button'); if (b) { person = b.dataset.p || null; renderTrip(); } };
+$('#shops').onclick = e => { const b = e.target.closest('button'); if (b) { shop = b.dataset.s ?? null; renderTrip(); } };
 async function setStatus(i, status, quiet) {
   const prev = i.status;
   const { data, error } = await sb.from('daigo_items').update({ status, bought_by: status === 'bought' ? me : null, bought_at: status === 'bought' ? new Date().toISOString() : null }).eq('id', i.id).select();
-  if (error || !data.length) { toast(error ? '沒有存成功，檢查網路後再試一次' : '這樣東西已經被刪除了'); if (!error) load(); return; }
+  if (error || !data.length) { toast(error ? '沒有存成功，檢查網路後再試一次' : '這樣東西已經被刪除了'); if (!error) load(); return false; }
   items = items.map(x => x.id === i.id ? data[0] : x); render();
   if (!quiet) toast(`「${i.name}」${status === 'open' ? '改回還沒買' : TABS[status]}`, () => setStatus(data[0], prev, true));
+  return true;
 }
 $('#items').onclick = async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  const i = items.find(x => x.id === b.closest('.item').dataset.id), act = b.dataset.act; if (!i) return;
-  if (act === 'edit') return itemDialog(i);
-  if (act === 'view') {
-    $('#viewer .strip').innerHTML = i.photos.map(p => `<img alt="${esc(i.name)}" src="${esc(photoUrl(p))}">`).join('');
-    return $('#viewer').showModal();
-  }
+  const i = items.find(x => x.id === b.closest('.tile').dataset.id), act = b.dataset.act; if (!i) return;
+  if (act === 'view') return openView(i, [...b.closest('.grid').children].map(x => x.dataset.id));
   b.disabled = true; await setStatus(i, act); b.disabled = false;
 };
 
-// ---------- 新增／編輯商品 ----------
+// ---------- 一樣一樣看（給幫忙買的人） ----------
+// viewIds 打開時就固定，買完的不會從中間消失，按「上一樣」還能回去改
+let viewId = null, viewIds = [];
+function openView(i, ids) { viewId = i.id; viewIds = ids; $('#viewer .strip').dataset.key = ''; renderView(); $('#viewer').showModal(); }
+function renderView() {
+  const i = items.find(x => x.id === viewId); if (!i) return $('#viewer').close();
+  const n = viewIds.indexOf(viewId), strip = $('#viewer .strip'), k = i.id + i.photos;
+  $('#vCount').textContent = `${n + 1}／${viewIds.length}　${TABS[i.status]}`;
+  if (strip.dataset.key !== k) {
+    strip.dataset.key = k; strip.scrollLeft = 0; $('#viewer .msg').classList.add('hide');
+    strip.innerHTML = i.photos.map(p => `<img alt="${esc(i.name)}" src="${esc(photoUrl(p))}">`).join('') || '<p>沒有照片</p>';
+  }
+  $('#vInfo').innerHTML = `<h2>${esc(i.name)}${i.qty ? ` <span class="qty">× ${esc(i.qty)}</span>` : ''}</h2>${i.note ? `<p class="note">${esc(i.note)}</p>` : ''}
+    <p class="mute">${[storeOf(i), i.requested_by && nm(i.requested_by) + ' 要的', i.photos.length > 1 && '照片可以左右滑'].filter(Boolean).map(esc).join('・')}</p>`;
+  $('#vActs').className = 'acts' + (i.status === 'open' ? '' : ' one');
+  $('#vActs').innerHTML = i.status === 'open' ? '<button class="good" data-act="bought">買到了</button><button data-act="unavailable">買不到</button>' : '<button data-act="open">改回還沒買</button>';
+  $('#viewer [data-go="-1"]').disabled = n <= 0; $('#viewer [data-go="1"]').disabled = n >= viewIds.length - 1;
+}
+$('#vActs').onclick = async e => {
+  const b = e.target.closest('button'), i = items.find(x => x.id === viewId); if (!b || !i) return;
+  const act = b.dataset.act;
+  $('#vActs').querySelectorAll('button').forEach(x => x.disabled = true);
+  const ok = await setStatus(i, act);
+  if (viewId !== i.id || !$('#viewer').open) return;
+  if (!ok) { renderView(); $('#viewer .msg').textContent = '沒有存成功，再按一次。'; return $('#viewer .msg').classList.remove('hide'); }
+  if (act === 'open') return renderView();
+  // 自動跳到下一樣還沒買的
+  const n = viewIds.indexOf(viewId), next = [...viewIds.slice(n + 1), ...viewIds.slice(0, n)].find(id => items.find(x => x.id === id)?.status === 'open');
+  if (!next) return $('#viewer').close();
+  viewId = next; renderView();
+};
+$('#viewer .nav').onclick = e => {
+  const go = e.target.closest('button')?.dataset.go; if (!go) return;
+  const ids = viewIds.filter(id => id === viewId || items.some(x => x.id === id)), next = ids[ids.indexOf(viewId) + +go];
+  if (next) { viewId = next; renderView(); }
+};
+$('#vEdit').onclick = () => { const i = items.find(x => x.id === viewId); $('#viewer').close(); if (i) itemDialog(i); };
+
+// ---------- 我要買：一次新增很多樣 ----------
+const MAX = 15, NONAME = '看照片';
+let adding = { rows: [] };
+const dirty = () => adding.busy || adding.rows.some(r => r.blob || [...r.el.querySelectorAll('input')].some(x => x.value.trim()));
+const okToDrop = () => !dirty() || confirm('還沒儲存，要放棄嗎？');
+function addDialog() {
+  adding = { trip: tripId, rows: [], busy: false, saving: false, saved: false };
+  $('#addForm').reset(); $('#aRows').innerHTML = ''; $('#dAdd .msg').textContent = '';
+  $('#aFor').innerHTML = options(me, '');
+  if (shop) { $('#aStore').value = shop; $('#aMap').value = items.find(i => storeOf(i) === shop && i.map_url)?.map_url || ''; }
+  addShop.render(); syncAdd(); $('#dAdd').showModal(); $('#dAdd').scrollTop = 0;
+}
+function syncAdd() {
+  const d = adding, n = d.rows.length;
+  $('#aPick').textContent = n ? `再選照片（${n}／${MAX} 樣）` : '選照片（可以一次選很多張）';
+  $('#aPick').disabled = d.busy || d.saving || n >= MAX; $('#aBlank').disabled = d.busy || d.saving || n >= MAX;
+  $('#addForm .primary').disabled = d.busy || d.saving; $('#aCancel').disabled = d.saving;
+  $('#addForm .primary').textContent = n > 1 ? `儲存 ${n} 樣` : '儲存';
+  $('#aRows').inert = d.saving;
+}
+function addRow(blob) {
+  const el = document.createElement('div'), r = { id: crypto.randomUUID(), blob, url: blob && URL.createObjectURL(blob), el };
+  el.className = 'row';
+  el.innerHTML = `${blob ? `<img alt="" src="${r.url}">` : '<div class="noimg">沒照片</div>'}
+    <div><input data-f="name" maxlength="100" autocomplete="off" aria-label="名稱" placeholder="${blob ? '名稱（可不填）' : '要買什麼'}"><div class="pair"><input data-f="qty" maxlength="40" autocomplete="off" aria-label="數量" placeholder="數量"><input data-f="note" maxlength="1000" autocomplete="off" aria-label="備註" placeholder="顏色、尺寸"></div></div>
+    <button type="button" aria-label="移除這樣"><span>×</span></button>`;
+  el.querySelector('button').onclick = () => {
+    adding.rows = adding.rows.filter(x => x !== r); el.remove(); if (r.url) URL.revokeObjectURL(r.url); if (r.path && !adding.unsure) dropPhotos([r.path]); syncAdd();
+  };
+  adding.rows.push(r); $('#aRows').append(el);
+  return r;
+}
+$('#aPick').onclick = () => $('#aFile').click();
+$('#aBlank').onclick = () => { addRow(null).el.querySelector('input').focus(); syncAdd(); };
+$('#aFile').onchange = async e => {
+  const files = [...e.target.files], d = adding, msg = $('#dAdd .msg'); e.target.value = '';
+  if (!files.length) return;
+  const room = MAX - d.rows.length, take = files.slice(0, room); let bad = 0;
+  d.busy = true; syncAdd();
+  for (const [n, f] of take.entries()) {
+    msg.textContent = `照片處理中 ${n + 1}／${take.length}…`;
+    try { const blob = await shrink(f); if (adding !== d || d.saved) return; addRow(blob); } catch { bad++; }
+    if (adding !== d) return;
+  }
+  d.busy = false; syncAdd();
+  msg.textContent = [files.length > room && `一次最多 ${MAX} 樣，多的 ${files.length - room} 張沒有放進來。`, bad && `有 ${bad} 張照片讀不到，換 JPG 或 PNG 試試。`].filter(Boolean).join('');
+};
+// 手機鍵盤按 Enter 不要直接送出
+$('#addForm').onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); } };
+$('#addForm').onsubmit = async e => {
+  e.preventDefault();
+  const d = adding, msg = $('#dAdd .msg'); if (d.busy || d.saving) return;
+  const val = (r, f) => r.el.querySelector(`[data-f=${f}]`).value.trim();
+  const rows = d.rows.filter(r => r.blob || val(r, 'name') || val(r, 'qty') || val(r, 'note'));
+  if (!rows.length) return msg.textContent = '先選照片，或加一樣沒有照片的。';
+  if (rows.some(r => !r.blob && !val(r, 'name'))) return msg.textContent = '沒有照片的東西，要寫名稱。';
+  const map_url = $('#aMap').value.trim() ? cleanMapUrl($('#aMap').value) : null;
+  if ($('#aMap').value.trim() && !map_url) return msg.textContent = '這不是 Google 地圖的連結，重新貼一次，或清空它。';
+  const shared = { trip_id: d.trip, store: $('#aStore').value.trim() || null, map_url, requested_by: $('#aFor').value || null };
+  d.saving = true; syncAdd();
+  try {
+    const todo = rows.filter(r => r.blob && !r.path), total = todo.length; let done = 0;
+    const worker = async () => { // 同時傳 3 張
+      for (let r; (r = todo.shift());) {
+        msg.textContent = `照片上傳中 ${done}／${total}…`;
+        const path = crypto.randomUUID() + '.jpg';
+        const { error } = await bucket().upload(path, r.blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+        if (error) throw error;
+        r.path = path; done++;
+      }
+    };
+    const res = await Promise.allSettled([worker(), worker(), worker()]); // 全部停下來才往下走
+    const broke = res.find(x => x.status === 'rejected'); if (broke) throw broke.reason;
+    msg.textContent = '儲存中…';
+    // 固定 id 的 upsert：重按不會重複；時間錯開 1 毫秒，順序才會跟選照片時一樣
+    const now = Date.now();
+    d.unsure = true; // 斷線時可能其實已經存進去了，之後就不要刪照片
+    const { data, error } = await sb.from('daigo_items').upsert(rows.map((r, n) => ({ id: r.id, ...shared, name: val(r, 'name') || NONAME, qty: val(r, 'qty') || null, note: val(r, 'note') || null, photos: r.path ? [r.path] : [], created_at: new Date(now - n).toISOString() }))).select();
+    if (error) throw error;
+    d.saved = true; $('#dAdd').close();
+    const ids = new Set(data.map(x => x.id));
+    items = [...data, ...items.filter(x => !ids.has(x.id))].sort(byNew);
+    if (tripId === d.trip) { tab = 'open'; person = shop = null; }
+    render(); toast(`存好了，共 ${data.length} 樣`);
+  } catch { msg.textContent = '沒有存成功，內容都還在，檢查網路後再按一次儲存。'; }
+  finally { d.saving = false; if (adding === d) syncAdd(); }
+};
+$('#aCancel').onclick = () => { if (okToDrop()) $('#dAdd').close(); };
+$('#dAdd').addEventListener('cancel', e => { if (adding.saving || !okToDrop()) e.preventDefault(); });
+$('#dAdd').addEventListener('close', () => {
+  const d = adding; adding = { rows: [] };
+  d.rows.forEach(r => r.url && URL.revokeObjectURL(r.url));
+  if (!d.saved && !d.unsure) dropPhotos(d.rows.filter(r => r.path).map(r => r.path));
+});
+
+// ---------- 編輯商品 ----------
 // draft.photos：{ path } 是已經在雲端的；{ blob, url } 是還沒上傳的
 let draft = null;
 function itemDialog(i) {
-  draft = { id: i?.id || crypto.randomUUID(), isNew: !i, trip: tripId, old: i?.photos || [], photos: (i?.photos || []).map(path => ({ path })), saved: false };
-  $('#dItem h2').textContent = i ? '編輯' : '我要買';
-  $('#fName').value = i?.name || ''; $('#fQty').value = i?.qty || ''; $('#fStore').value = i?.store || '';
-  $('#fMap').value = i?.map_url || ''; $('#fNote').value = i?.note || '';
-  $('#fFor').innerHTML = options(i ? i.requested_by : me, i && !i.requested_by ? '沒有指定' : '');
+  draft = { id: i.id, old: i.photos, photos: i.photos.map(path => ({ path })), saved: false };
+  $('#dItem h2').textContent = '編輯';
+  $('#fName').value = i.name || ''; $('#fQty').value = i.qty || ''; $('#fStore').value = i.store || '';
+  $('#fMap').value = i.map_url || ''; $('#fNote').value = i.note || '';
+  $('#fFor').innerHTML = options(i.requested_by, i.requested_by ? '' : '沒有指定');
   $('#dItem .msg').textContent = '';
-  $('#delItem').classList.toggle('hide', !i);
-  if (i) armed($('#delItem'), '刪除這樣東西', '再按一次就刪除', async () => {
+  armed($('#delItem'), '刪除這樣東西', '再按一次就刪除', async () => {
     const { error } = await sb.from('daigo_items').delete().eq('id', i.id);
     if (error) return $('#dItem .msg').textContent = '刪除失敗，檢查網路後再試一次。';
     dropPhotos(i.photos);
     $('#dItem').close(); items = items.filter(x => x.id !== i.id); render();
   });
-  renderThumbs(); renderStores();
+  renderThumbs(); editShop.render();
   $('#dItem').showModal(); $('#dItem').scrollTop = 0;
 }
 function renderThumbs() {
@@ -454,26 +633,28 @@ function shrink(file) {
 }
 function dropPhotos(paths) { if (paths.length) bucket().remove(paths).catch(() => {}); }
 
-// 用過的店：這趟的排前面
-function renderStores() {
-  const q = $('#fStore').value.trim().toLowerCase(), seen = new Map();
-  for (const i of [...items].sort((a, b) => (b.trip_id === tripId) - (a.trip_id === tripId)))
-    if (i.store && (!seen.has(i.store) || (!seen.get(i.store) && i.map_url))) seen.set(i.store, i.map_url || '');
-  const list = [...seen].filter(([s]) => s.toLowerCase() !== q && s.toLowerCase().includes(q)).slice(0, 5);
-  $('#stores').innerHTML = list.map(([s, u]) => `<button type="button" data-s="${esc(s)}" data-u="${esc(u)}">${esc(s)}</button>`).join('');
+// 店家＋地圖欄位（新增 a、編輯 f 共用）
+function shopFields(p) {
+  const st = $(`#${p}Store`), map = $(`#${p}Map`), box = $(`#${p}Stores`);
+  const render = () => { // 用過的店：這趟的排前面
+    const q = st.value.trim().toLowerCase(), seen = new Map();
+    for (const i of [...items].sort((a, b) => (b.trip_id === tripId) - (a.trip_id === tripId)))
+      if (i.store && !seen.get(i.store)) seen.set(i.store, i.map_url || '');
+    const list = [...seen].filter(([s]) => s.toLowerCase() !== q && s.toLowerCase().includes(q)).slice(0, 5);
+    box.innerHTML = list.map(([s, u]) => `<button type="button" data-s="${esc(s)}" data-u="${esc(u)}">${esc(s)}</button>`).join('');
+  };
+  st.oninput = render;
+  box.onclick = e => { const b = e.target.closest('button'); if (b) { st.value = b.dataset.s; map.value = b.dataset.u; render(); } };
+  // Google 地圖分享出來常是「店名＋地址＋連結」，只留連結，店名順便帶入
+  map.onpaste = e => {
+    const text = e.clipboardData?.getData('text') || '', url = cleanMapUrl(text); if (!url) return;
+    e.preventDefault(); map.value = url;
+    const first = text.split('https://')[0].trim().split('\n')[0].trim();
+    if (first && !st.value.trim()) { st.value = first.slice(0, 100); render(); }
+  };
+  return { render };
 }
-$('#fStore').oninput = renderStores;
-$('#stores').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
-  $('#fStore').value = b.dataset.s; $('#fMap').value = b.dataset.u; renderStores();
-};
-// Google 地圖分享出來常是「店名＋地址＋連結」，只留連結，店名順便帶入
-$('#fMap').onpaste = e => {
-  const text = e.clipboardData?.getData('text') || '', url = cleanMapUrl(text); if (!url) return;
-  e.preventDefault(); $('#fMap').value = url;
-  const first = text.split('https://')[0].trim().split('\n')[0].trim();
-  if (first && !$('#fStore').value.trim()) { $('#fStore').value = first.slice(0, 100); renderStores(); }
-};
+const addShop = shopFields('a'), editShop = shopFields('f');
 $('#itemForm').onsubmit = async e => {
   e.preventDefault();
   const d = draft, msg = $('#dItem .msg'), btn = $('#itemForm .primary'), v = s => $(s).value.trim();
@@ -490,16 +671,13 @@ $('#itemForm').onsubmit = async e => {
       p.path = path;
     }
     row.photos = d.photos.map(p => p.path);
-    // 新增用固定 id 的 upsert：網路不穩重按一次也不會變成兩筆
-    const q = d.isNew ? sb.from('daigo_items').upsert({ id: d.id, trip_id: d.trip, ...row }) : sb.from('daigo_items').update(row).eq('id', d.id);
-    const { data, error } = await q.select();
+    const { data, error } = await sb.from('daigo_items').update(row).eq('id', d.id).select();
     if (error) throw error;
     if (!data.length) { msg.textContent = '這樣東西已經被別人刪除了。'; return; }
     d.saved = true;
     dropPhotos(d.old.filter(p => !row.photos.includes(p)));
     items = [data[0], ...items.filter(x => x.id !== d.id)].sort(byNew);
     if (draft === d) $('#dItem').close();
-    if (d.isNew) tab = 'open';
     render(); toast('存好了');
   } catch { msg.textContent = '沒有存成功，內容都還在，檢查網路後再按一次儲存。'; }
   finally { btn.disabled = false; if (!d.saved && draft !== d) cleanup(d); }
@@ -536,12 +714,17 @@ async function load() {
     return true;
   } catch { return false; }
 }
-let timer, live = false;
+let timer, live = false, news = [], newsTimer;
 const later = () => { clearTimeout(timer); timer = setTimeout(load, 250); };
 function subscribe() {
   sb.channel('daigo')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'daigo_items' }, p => {
-      if (p.new.requested_by !== me) toast(`${nm(p.new.requested_by) || '家人'}想買「${p.new.name}」`);
+      if (p.new.requested_by === me) return;
+      news.push(p.new); clearTimeout(newsTimer);
+      newsTimer = setTimeout(() => { // 一次加很多樣時，合成一則通知
+        const [x] = news, n = news.length; news = [];
+        toast(`${nm(x.requested_by) || '家人'}想買${n > 1 ? ` ${n} 樣東西` : `「${x.name}」`}`);
+      }, 500);
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'daigo_items' }, later)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'daigo_trips' }, later)
